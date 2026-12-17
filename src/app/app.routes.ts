@@ -7,6 +7,7 @@ import { SocietiesComponent } from './pages/societies.component';
 import { ApartmentsComponent } from './pages/apartments.component';
 import { ResidentsComponent } from './pages/residents.component';
 import { PaymentsComponent } from './pages/payments.component';
+import { SocietyPaymentsComponent } from './pages/society-payments.component';
 import { KnowledgeComponent } from './pages/knowledge.component';
 import { AssistantComponent } from './pages/assistant.component';
 import { AuditComponent } from './pages/audit.component';
@@ -20,6 +21,7 @@ export const routes: Routes = [
     { path: 'apartments', component: ApartmentsComponent, title: 'Apartments' },
     { path: 'residents', component: ResidentsComponent, title: 'Residents' },
     { path: 'payments', component: PaymentsComponent, title: 'Payments' },
+    { path: 'payment-reports', component: SocietyPaymentsComponent, title: 'Payment reports' },
     { path: 'knowledge', component: KnowledgeComponent, title: 'Knowledge base' },
     { path: 'assistant', component: AssistantComponent, title: 'AI Assistant' },
     { path: 'audit', component: AuditComponent, title: 'AI Audit' }

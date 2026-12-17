@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Apartment, ChatResponse, PageResult, Payment, RagResponse, Resident, SearchEnvelope, Society, UploadResponse, AiConversationSummary, AiConversationMessageResponse } from './models';
+import { Apartment, ChatResponse, PageResult, Payment, RagResponse, Resident, SearchEnvelope, Society, UploadResponse, AiConversationSummary, AiConversationMessageResponse, PaymentCollectionReport } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -32,6 +32,21 @@ export class ApiService {
     return this.http.get<PageResult<Payment>>(`/api/payments/apartment/${apartmentId}`, { params });
   }
   createPayment(body: {apartmentId:number;amount:number;description:string;dueDate:string;billingPeriod:string}): Observable<Payment> { return this.http.post<Payment>('/api/payments', body); }
+  societyPayments(societyId: number, filters: {page?:number;size?:number;status?:string;apartmentId?:number|null;fromDate?:string;toDate?:string;search?:string}): Observable<PageResult<Payment>> {
+    let params = new HttpParams().set('page', filters.page ?? 0).set('size', filters.size ?? 20).set('sort', 'dueDate,desc');
+    if (filters.status && filters.status !== 'ALL') params = params.set('status', filters.status);
+    if (filters.apartmentId) params = params.set('apartmentId', filters.apartmentId);
+    if (filters.fromDate) params = params.set('fromDate', filters.fromDate);
+    if (filters.toDate) params = params.set('toDate', filters.toDate);
+    if (filters.search?.trim()) params = params.set('search', filters.search.trim());
+    return this.http.get<PageResult<Payment>>(`/api/payments/society/${societyId}`, { params });
+  }
+  societyPaymentReport(societyId: number, fromDate?: string, toDate?: string): Observable<PaymentCollectionReport> {
+    let params = new HttpParams();
+    if (fromDate) params = params.set('fromDate', fromDate);
+    if (toDate) params = params.set('toDate', toDate);
+    return this.http.get<PaymentCollectionReport>(`/api/payments/society/${societyId}/report`, { params });
+  }
   markPaid(paymentId: number): Observable<Payment> { return this.http.patch<Payment>(`/api/payments/${paymentId}/pay`, {}); }
   confirmAiPayment(conversationId: string, actionId: string, societyId: number): Observable<Payment> {
     return this.http.post<Payment>(`/api/ai/conversations/${encodeURIComponent(conversationId)}/payments/${actionId}/confirm`, {}, { params: new HttpParams().set('societyId', societyId) });
