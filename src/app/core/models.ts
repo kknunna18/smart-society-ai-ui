@@ -37,3 +37,17 @@ export interface AiConversationMessage {
   content: string;
   createdAt: string;
 }
+
+export interface AiConversationSummary {
+  conversationId: string;
+  societyId: number;
+  title: string;
+  lastMessage: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface AiConversationMessageResponse {
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
