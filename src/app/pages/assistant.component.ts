@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ApiService } from '../core/api.service';
 import { SocietyContextService } from '../core/society-context.service';
 import { AuthService } from '../core/auth.service';
-import { AiConversationSummary, AiConversationMessage, PendingPaymentActionSummary } from '../core/models';
+import { AiConversationSummary, AiConversationMessageResponse, PendingPaymentActionSummary } from '../core/models';
 import { OnInit } from '@angular/core';
 
 type ChatMessage = { role: 'user'|'assistant'; text: string; createdAt: string; paymentAction?: PendingPaymentActionSummary };
@@ -50,7 +50,7 @@ export class AssistantComponent implements OnInit {
     const societyId=this.societyId(); if(!societyId)return;
     this.conversationId.set(conversation.conversationId);this.persistActive();this.messages.set([]);this.error.set('');
     this.api.aiConversationMessages(conversation.conversationId,societyId).subscribe({
-      next:items=>this.messages.set(items.map((m:AiConversationMessage)=>({role:m.role,text:m.content,createdAt:m.createdAt}))),
+      next:items=>this.messages.set(items.map((m:AiConversationMessageResponse)=>({role:m.role,text:m.content,createdAt:m.createdAt}))),
       error:e=>this.error.set(e?.error?.message||'Could not restore this conversation.')
     });
   }
