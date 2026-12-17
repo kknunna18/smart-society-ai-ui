@@ -23,3 +23,17 @@ export interface PendingPaymentActionSummary {
 }
 export interface ChatResponse { conversationId: string; answer: string; pendingPaymentAction?: PendingPaymentActionSummary | null; }
 export interface AuditRecord { [key: string]: unknown; }
+
+export interface AiConversationSummary {
+  conversationId: string;
+  societyId: number;
+  title: string;
+  lastMessage: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface AiConversationMessageResponse {
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}

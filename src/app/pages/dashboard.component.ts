@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -40,11 +40,17 @@ import { SocietyContextService } from '../core/society-context.service';
 </div>`, styles:[`.analytics-strip{margin:26px 0 28px}.analytics-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px}.analytics-heading h2{font:800 19px Manrope;color:var(--navy);margin:5px 0}.analytics-heading p{font-size:11px;color:var(--muted);margin:0}.analytics-heading a{display:flex;align-items:center;gap:6px;color:#187b60;font-size:11px;font-weight:700;text-decoration:none}.analytics-heading a mat-icon{font-size:16px;width:16px;height:16px}.health-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.health-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:0 5px 18px rgba(26,58,45,.035)}.health-top{display:flex;align-items:center;justify-content:space-between;color:#8a9a92;font-size:9px;font-weight:800;letter-spacing:.1em}.health-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center}.health-icon mat-icon{font-size:18px;width:18px;height:18px}.health-icon.green{background:#e8f5ed;color:#267b50}.health-icon.blue{background:#eaf2fb;color:#477db5}.health-icon.amber{background:#fff4df;color:#b47a1d}.health-card>strong{display:block;font:800 25px Manrope;color:var(--navy);margin-top:13px}.health-card p{font-size:11px;color:var(--muted);margin:4px 0 13px}.health-meter{height:5px;border-radius:8px;background:#edf3ef;overflow:hidden}.health-meter i{display:block;height:100%;border-radius:8px;background:#54a878}.health-meter.blue-meter i{background:#6d9dce}.health-meter.amber-meter i{background:#e3ae4e}@media(max-width:760px){.health-grid{grid-template-columns:1fr}.analytics-heading{align-items:flex-start;flex-direction:column}}`] })
 export class DashboardComponent implements OnInit {
   societies = signal(0); apartments = signal(0); residents = signal(0); pending = signal(0); name = signal('');
-  constructor(private api: ApiService, private context: SocietyContextService) {}
+  constructor(private api: ApiService, private context: SocietyContextService) {
+    effect(() => {
+      const societyId = this.context.selectedSocietyId();
+      if (societyId) this.loadSociety(societyId);
+      else { this.apartments.set(0); this.residents.set(0); this.pending.set(0); }
+    });
+  }
   ngOnInit(): void {
     const raw = sessionStorage.getItem('ss_user');
     this.name.set(raw ? JSON.parse(raw).fullName?.split(' ')[0] || '' : '');
-    this.api.mySocieties().subscribe(list => { this.societies.set(list.length); this.loadSociety(this.context.selectedSocietyId() || list[0]?.id); });
+    this.api.mySocieties().subscribe(list => this.societies.set(list.length));
   }
   greeting(): string { const hour = new Date().getHours(); return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'; }
   private loadSociety(id: number | undefined | null): void { if (!id) return; this.api.apartments(id).subscribe(x => this.apartments.set(x.length)); this.api.residentCount(id).subscribe(x => this.residents.set(x)); this.api.pendingPaymentCount(id).subscribe(x => this.pending.set(x)); }
