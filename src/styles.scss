@@ -275,3 +275,38 @@ button, input, textarea, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+
+/* Navigation and page-level component refinements */
+.app-frame { background: #f3f6f3 !important; }
+.sidebar { box-shadow: 8px 0 30px rgba(12, 39, 27, .08); }
+.sidebar-brand { margin-bottom: 5px; }
+.sidebar a[mat-list-item] { transition: background .16s ease, transform .16s ease; }
+.sidebar a[mat-list-item]:hover { transform: translateX(2px); }
+.topbar { box-shadow: 0 2px 12px rgba(27, 57, 39, .025); }
+.society-select { transition: border-color .16s ease, box-shadow .16s ease; }
+.society-select:focus-within { border-color: #91c9a1; box-shadow: 0 0 0 3px #e5f3e8; }
+.user-chip { padding: 5px 8px 5px 5px; border: 1px solid #edf1ed; border-radius: 13px; background: #fff; }
+.workspace-main { background: radial-gradient(ellipse at 90% 0%, rgba(222, 239, 225, .22), transparent 32%), var(--canvas); }
+.app-footer { border-top: 1px solid #e8eee9; background: rgba(255,255,255,.62); }
+.dashboard-hero { box-shadow: 0 18px 40px rgba(28, 76, 49, .13); }
+.health-card { transition: transform .18s ease, box-shadow .18s ease; }
+.health-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(26,58,45,.07); }
+.unit-card { transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.unit-card:hover { transform: translateY(-2px); border-color: #c7dfce; box-shadow: 0 8px 20px rgba(30,67,44,.06); }
+.resident-cell { min-width: 180px; }
+.resident-avatar { width: 36px; height: 36px; border: 1px solid #dcece1; font-size: 11px; }
+.payment-confirm-card { box-shadow: 0 8px 24px rgba(34, 91, 55, .06); }
+.history-item { transition: background .15s ease, border-color .15s ease; }
+.history-item:focus-visible,.suggestion:focus-visible,.quick-action:focus-visible { outline: 3px solid #83c99a; outline-offset: 2px; }
+.knowledge-grid .surface { box-shadow: 0 8px 24px rgba(31,65,46,.045); }
+.file-drop { transition: border-color .16s ease, background .16s ease; }
+.file-drop:hover { border-color: #75b58a; background: #f4faf5; }
+.rag-answer { background: #f6faf7; border-color: #e1ece3; }
+.audit-row:last-child { border-bottom: 0; }
+.audit-main pre { border: 1px solid #e9efea; }
+@media (max-width: 760px) {
+  .user-chip { padding: 3px; border: 0; background: transparent; }
+  .sidebar { box-shadow: 12px 0 35px rgba(12,39,27,.16); }
+}
