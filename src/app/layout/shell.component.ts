@@ -27,17 +27,17 @@ import { Society } from '../core/models';
       <div class="workspace-switch"><span class="workspace-dot"></span><span>Workspace</span><mat-icon>expand_more</mat-icon></div>
       <div class="nav-caption">MANAGE</div>
       <mat-nav-list>
-        <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active-link"><mat-icon matListItemIcon>grid_view</mat-icon><span matListItemTitle>Overview</span></a>
-        <a mat-list-item routerLink="/app/societies" routerLinkActive="active-link"><mat-icon matListItemIcon>domain</mat-icon><span matListItemTitle>Societies</span></a>
-        <a mat-list-item routerLink="/app/apartments" routerLinkActive="active-link"><mat-icon matListItemIcon>apartment</mat-icon><span matListItemTitle>Apartments</span></a>
-        <a mat-list-item routerLink="/app/residents" routerLinkActive="active-link"><mat-icon matListItemIcon>groups</mat-icon><span matListItemTitle>Residents</span></a>
-        <a mat-list-item routerLink="/app/payments" routerLinkActive="active-link"><mat-icon matListItemIcon>account_balance_wallet</mat-icon><span matListItemTitle>Payments</span></a>
+        <a mat-list-item routerLink="/app/dashboard" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>grid_view</mat-icon><span matListItemTitle>Overview</span></a>
+        <a mat-list-item routerLink="/app/societies" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>domain</mat-icon><span matListItemTitle>Societies</span></a>
+        <a mat-list-item routerLink="/app/apartments" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>apartment</mat-icon><span matListItemTitle>Apartments</span></a>
+        <a mat-list-item routerLink="/app/residents" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>groups</mat-icon><span matListItemTitle>Residents</span></a>
+        <a mat-list-item routerLink="/app/payments" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>account_balance_wallet</mat-icon><span matListItemTitle>Payments</span></a>
       </mat-nav-list>
       <div class="nav-caption nav-caption-spaced">INTELLIGENCE</div>
       <mat-nav-list>
-        <a mat-list-item routerLink="/app/assistant" routerLinkActive="active-link"><mat-icon matListItemIcon>auto_awesome</mat-icon><span matListItemTitle>AI assistant</span><span class="nav-tag">AI</span></a>
-        <a mat-list-item routerLink="/app/knowledge" routerLinkActive="active-link"><mat-icon matListItemIcon>library_books</mat-icon><span matListItemTitle>Knowledge base</span></a>
-        <a mat-list-item routerLink="/app/audit" routerLinkActive="active-link"><mat-icon matListItemIcon>shield_check</mat-icon><span matListItemTitle>AI audit</span></a>
+        <a mat-list-item routerLink="/app/assistant" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>auto_awesome</mat-icon><span matListItemTitle>AI assistant</span><span class="nav-tag">AI</span></a>
+        <a mat-list-item routerLink="/app/knowledge" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>library_books</mat-icon><span matListItemTitle>Knowledge base</span></a>
+        <a mat-list-item routerLink="/app/audit" routerLinkActive="active-link" (click)="drawer.close()"><mat-icon matListItemIcon>shield_check</mat-icon><span matListItemTitle>AI audit</span></a>
       </mat-nav-list>
       <div class="sidebar-spacer"></div>
       <div class="sidebar-help"><div class="help-icon"><mat-icon>support_agent</mat-icon></div><div><strong>Need a hand?</strong><small>Ask your AI assistant</small></div><button mat-icon-button routerLink="/app/assistant" aria-label="Open assistant"><mat-icon>arrow_outward</mat-icon></button></div>
