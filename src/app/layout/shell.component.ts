@@ -32,6 +32,7 @@ import { Society } from '../core/models';
         <a mat-list-item routerLink="/app/apartments" routerLinkActive="active-link" (click)="closeDrawerOnMobile(drawer)"><mat-icon matListItemIcon>apartment</mat-icon><span matListItemTitle>Apartments</span></a>
         <a mat-list-item routerLink="/app/residents" routerLinkActive="active-link" (click)="closeDrawerOnMobile(drawer)"><mat-icon matListItemIcon>groups</mat-icon><span matListItemTitle>Residents</span></a>
         <a mat-list-item routerLink="/app/payments" routerLinkActive="active-link" (click)="closeDrawerOnMobile(drawer)"><mat-icon matListItemIcon>account_balance_wallet</mat-icon><span matListItemTitle>Payments</span></a>
+        <a mat-list-item routerLink="/app/payment-reports" routerLinkActive="active-link" (click)="closeDrawerOnMobile(drawer)"><mat-icon matListItemIcon>analytics</mat-icon><span matListItemTitle>Collection reports</span></a>
       </mat-nav-list>
       <div class="nav-caption nav-caption-spaced">INTELLIGENCE</div>
       <mat-nav-list>
