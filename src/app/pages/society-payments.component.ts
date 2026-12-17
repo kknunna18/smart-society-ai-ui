@@ -6,6 +6,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { ApiService } from '../core/api.service';
 import { Apartment, Payment, PaymentCollectionReport } from '../core/models';
 import { SocietyContextService } from '../core/society-context.service';
@@ -13,7 +15,8 @@ import { SocietyContextService } from '../core/society-context.service';
 @Component({
   selector: 'ss-society-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MatDatepickerModule, MatNativeDateModule],
+  providers: [{ provide: MAT_DATE_LOCALE, useValue: 'en-GB' }],
   template: `
   <div class="page">
     <div class="page-head">
@@ -24,8 +27,8 @@ import { SocietyContextService } from '../core/society-context.service';
     <section class="report-filters surface surface-pad">
       <div class="filter-title"><div><strong>Collection period</strong><small>Filter report totals and payment history by due date.</small></div><button mat-button (click)="clearDates()">Clear dates</button></div>
       <div class="filter-row">
-        <mat-form-field appearance="outline"><mat-label>From date</mat-label><input matInput type="date" [(ngModel)]="fromDate"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>To date</mat-label><input matInput type="date" [(ngModel)]="toDate"></mat-form-field>
+        <mat-form-field appearance="outline" class="date-field"><mat-label>From date</mat-label><input matInput [matDatepicker]="fromPicker" [(ngModel)]="fromDate" [max]="toDate || null" placeholder="DD/MM/YYYY"><mat-datepicker-toggle matIconSuffix [for]="fromPicker"></mat-datepicker-toggle><mat-datepicker #fromPicker></mat-datepicker></mat-form-field>
+        <mat-form-field appearance="outline" class="date-field"><mat-label>To date</mat-label><input matInput [matDatepicker]="toPicker" [(ngModel)]="toDate" [min]="fromDate || null" placeholder="DD/MM/YYYY"><mat-datepicker-toggle matIconSuffix [for]="toPicker"></mat-datepicker-toggle><mat-datepicker #toPicker></mat-datepicker></mat-form-field>
         <button mat-flat-button color="primary" (click)="applyFilters()">Apply period</button>
         <span class="grow"></span><button mat-stroked-button (click)="exportCsv()" [disabled]="!payments().length"><mat-icon>download</mat-icon> Export current page</button>
       </div>
@@ -76,8 +79,8 @@ export class SocietyPaymentsComponent {
   page = signal(0);
   totalPages = signal(1);
   totalElements = signal(0);
-  fromDate = '';
-  toDate = '';
+  fromDate: Date | null = null;
+  toDate: Date | null = null;
   apartmentId: number | null = null;
   status = 'ALL';
   search = '';
@@ -100,7 +103,7 @@ export class SocietyPaymentsComponent {
     const societyId = this.context.selectedSocietyId();
     if (!societyId) return;
     this.loading.set(true); this.error.set('');
-    this.api.societyPaymentReport(societyId, this.fromDate || undefined, this.toDate || undefined).subscribe({
+    this.api.societyPaymentReport(societyId, this.toApiDate(this.fromDate), this.toApiDate(this.toDate)).subscribe({
       next: report => this.report.set(report),
       error: e => this.error.set(e?.error?.message || 'Could not load collection report.')
     });
@@ -113,7 +116,7 @@ export class SocietyPaymentsComponent {
     this.loading.set(true);
     this.api.societyPayments(societyId, {
       page: this.page(), size: 20, status: this.status, apartmentId: this.apartmentId,
-      fromDate: this.fromDate || undefined, toDate: this.toDate || undefined, search: this.search
+      fromDate: this.toApiDate(this.fromDate), toDate: this.toApiDate(this.toDate), search: this.search
     }).subscribe({
       next: result => {
         this.payments.set(result.content || []);
@@ -126,7 +129,15 @@ export class SocietyPaymentsComponent {
   }
 
   applyFilters(): void { this.page.set(0); this.refresh(); }
-  clearDates(): void { this.fromDate = ''; this.toDate = ''; this.applyFilters(); }
+  clearDates(): void { this.fromDate = null; this.toDate = null; this.applyFilters(); }
+
+  private toApiDate(value: Date | null): string | undefined {
+    if (!value) return undefined;
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
   changePage(delta: number): void {
     const next = this.page() + delta;
     if (next < 0 || next >= this.totalPages()) return;
