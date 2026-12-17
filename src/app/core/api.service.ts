@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Apartment, ChatResponse, PageResult, Payment, RagResponse, Resident, SearchEnvelope, Society, UploadResponse } from './models';
+import { Apartment, ChatResponse, PageResult, Payment, RagResponse, Resident, SearchEnvelope, Society, UploadResponse, AiConversationSummary, AiConversationMessage } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -41,6 +41,18 @@ export class ApiService {
   }
   askKnowledge(body: {conversationId:string;societyId:number;question:string}): Observable<RagResponse> { return this.http.post<RagResponse>('/api/knowledge/ask', body); }
   chat(body: {conversationId:string;societyId?:number;message:string}): Observable<ChatResponse> { return this.http.post<ChatResponse>('/api/ai/chat', body); }
+  aiConversations(societyId: number): Observable<AiConversationSummary[]> {
+    return this.http.get<AiConversationSummary[]>('/api/ai/conversations', { params: new HttpParams().set('societyId', societyId) });
+  }
+  aiConversationMessages(conversationId: string, societyId: number): Observable<AiConversationMessage[]> {
+    return this.http.get<AiConversationMessage[]>(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`, { params: new HttpParams().set('societyId', societyId) });
+  }
+  renameAiConversation(conversationId: string, societyId: number, title: string): Observable<AiConversationSummary> {
+    return this.http.patch<AiConversationSummary>(`/api/ai/conversations/${encodeURIComponent(conversationId)}`, { title }, { params: new HttpParams().set('societyId', societyId) });
+  }
+  deleteAiConversation(conversationId: string, societyId: number): Observable<void> {
+    return this.http.delete<void>(`/api/ai/conversations/${encodeURIComponent(conversationId)}`, { params: new HttpParams().set('societyId', societyId) });
+  }
   aiAudit(page = 0, size = 20): Observable<PageResult<Record<string, unknown>>> {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<PageResult<Record<string, unknown>>>('/api/admin/ai-audit', { params });
