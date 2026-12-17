@@ -310,3 +310,52 @@ button, input, textarea, select { font: inherit; }
   .user-chip { padding: 3px; border: 0; background: transparent; }
   .sidebar { box-shadow: 12px 0 35px rgba(12,39,27,.16); }
 }
+
+
+/* Mobile-first finishing pass: keep navigation and dense data usable on phones */
+html, body { width: 100%; overflow-x: hidden; }
+.app-frame { min-height: 100dvh; height: 100dvh; }
+.main-content, .workspace-main { min-width: 0; max-width: 100%; }
+.workspace-main { overflow-x: clip; }
+.page > *, .dashboard-page > * { min-width: 0; }
+.table-wrap, .mat-mdc-table, .mat-table { max-width: 100%; }
+.table-wrap { -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.mat-mdc-paginator-container { flex-wrap: wrap; row-gap: 6px; }
+img, svg, video, canvas { max-width: 100%; }
+button, a, input, textarea, select { touch-action: manipulation; }
+@media (max-width: 760px) {
+  .app-frame { height: 100dvh; }
+  .sidebar { height: 100%; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .topbar { min-width: 0; }
+  .society-select { flex: 1 1 auto; max-width: 220px; }
+  .society-select mat-select { min-width: 0; }
+  .workspace-main { min-height: 0; }
+  .page { width: 100%; }
+  .page-head { width: 100%; }
+  .page-head > :last-child { max-width: 100%; }
+  .page-head button, .page-head a[mat-button], .page-head a[mat-flat-button] { max-width: 100%; }
+  .toolbar > * { min-width: 0; }
+  .toolbar .mat-mdc-form-field { flex: 1 1 100%; width: 100%; }
+  .form-actions { flex-wrap: wrap; }
+  .form-actions > * { flex: 1 1 auto; }
+  .unit-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+  .assistant-layout { min-width: 0; }
+  .chat-compose { align-items: flex-end; }
+  .chat-compose button { flex: 0 0 auto; }
+  .app-footer { flex-wrap: wrap; }
+}
+@media (max-width: 420px) {
+  .topbar { padding-inline: 8px; gap: 4px; }
+  .mobile-menu, .logout-button { width: 38px; height: 38px; }
+  .society-select { width: auto; max-width: none; padding-inline: 7px; gap: 5px; }
+  .society-select > mat-icon:first-child { display: none; }
+  .society-select mat-select { font-size: 10px; }
+  .avatar { width: 32px; height: 32px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-actions > button, .form-actions > a { width: 100%; }
+  .chat-compose { padding: 10px; gap: 6px; }
+  .app-footer { font-size: 8px; }
+}
+@media (hover: none) {
+  .quick-action:hover, .unit-card:hover, .health-card:hover { transform: none; }
+}
