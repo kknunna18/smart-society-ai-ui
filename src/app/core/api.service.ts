@@ -40,7 +40,11 @@ export class ApiService {
     return this.http.post<UploadResponse>('/api/knowledge/documents/upload', data);
   }
   askKnowledge(body: {conversationId:string;societyId:number;question:string}): Observable<RagResponse> { return this.http.post<RagResponse>('/api/knowledge/ask', body); }
-  chat(body: {conversationId:string;societyId?:number;message:string}): Observable<ChatResponse> { return this.http.post<ChatResponse>('/api/ai/chat', body); }
+  chat(body: {conversationId:string;societyId:number;message:string}): Observable<ChatResponse> { return this.http.post<ChatResponse>('/api/ai/chat', body); }
+  aiConversations(societyId: number): Observable<AiConversationSummary[]> { return this.http.get<AiConversationSummary[]>('/api/ai/conversations', { params: { societyId } }); }
+  aiConversationMessages(conversationId: string, societyId: number): Observable<AiConversationMessageResponse[]> { return this.http.get<AiConversationMessageResponse[]>(`/api/ai/conversations/${encodeURIComponent(conversationId)}/messages`, { params: { societyId } }); }
+  renameAiConversation(conversationId: string, societyId: number, title: string): Observable<AiConversationSummary> { return this.http.patch<AiConversationSummary>(`/api/ai/conversations/${encodeURIComponent(conversationId)}`, { title }, { params: { societyId } }); }
+  deleteAiConversation(conversationId: string, societyId: number): Observable<void> { return this.http.delete<void>(`/api/ai/conversations/${encodeURIComponent(conversationId)}`, { params: { societyId } }); }
   aiConversations(societyId: number): Observable<AiConversationSummary[]> {
     return this.http.get<AiConversationSummary[]>('/api/ai/conversations', { params: new HttpParams().set('societyId', societyId) });
   }
