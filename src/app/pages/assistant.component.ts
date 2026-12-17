@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -23,14 +23,22 @@ export class AssistantComponent implements OnInit {
   sending=signal(false);error=signal('');conversationId=signal<string>(crypto.randomUUID());confirming=signal(false);
   prompts=['How many residents are in this society?','Show pending maintenance payments','Explain the maintenance payment process','What society policies are available?'];
   form=this.fb.nonNullable.group({message:['',[Validators.required,Validators.maxLength(4000)]]});
-  constructor(private api:ApiService,private fb:FormBuilder,private context:SocietyContextService,private auth:AuthService){}
-  ngOnInit():void { this.restoreConversation(); }
+  constructor(private api:ApiService,private fb:FormBuilder,private context:SocietyContextService,private auth:AuthService){
+    effect(() => {
+      const societyId = this.context.selectedSocietyId();
+      if (societyId) this.restoreConversation();
+      else { this.messages.set([]); this.history.set([]); }
+    });
+  }
+  ngOnInit():void {}
   societyId():number|null{return this.context.selectedSocietyId();}
   societyName():string{return this.context.selectedSociety()?.name||'Not selected';}
   private activeKey():string { return `ss_ai_active_v2:${this.auth.user()?.userId ?? 'unknown'}:${this.societyId() ?? 'none'}`; }
   private restoreConversation():void {
     const societyId=this.societyId();
+    this.messages.set([]); this.history.set([]);
     if(!societyId)return;
+    this.conversationId.set(crypto.randomUUID());
     this.api.aiConversations(societyId).subscribe({
       next:list=>{
         this.history.set(list.slice(0,10));
