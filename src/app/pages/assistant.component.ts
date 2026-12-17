@@ -69,8 +69,13 @@ export class AssistantComponent implements OnInit {
   confirmPaymentFor(message: ChatMessage):void{
     const action=message.paymentAction;
     if(!action || action.status!=='AWAITING_CONFIRMATION' || this.confirming())return;
+    const societyId = this.societyId();
+    if (!societyId || societyId !== action.societyId) {
+      this.error.set('Switch to the society associated with this payment before confirming.');
+      return;
+    }
     this.confirming.set(true);this.error.set('');
-    this.api.confirmAiPayment(this.conversationId(),action.actionId).subscribe({
+    this.api.confirmAiPayment(this.conversationId(),action.actionId,societyId).subscribe({
       next:r=>{
         this.messages.update(items=>items.map(item=>item===message
           ? {...item,paymentAction:{...action,status:'COMPLETED',paymentId:r.id}}
