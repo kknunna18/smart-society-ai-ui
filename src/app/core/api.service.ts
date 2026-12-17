@@ -33,7 +33,9 @@ export class ApiService {
   }
   createPayment(body: {apartmentId:number;amount:number;description:string;dueDate:string;billingPeriod:string}): Observable<Payment> { return this.http.post<Payment>('/api/payments', body); }
   markPaid(paymentId: number): Observable<Payment> { return this.http.patch<Payment>(`/api/payments/${paymentId}/pay`, {}); }
-  confirmAiPayment(conversationId: string, actionId: string): Observable<Payment> { return this.http.post<Payment>(`/api/ai/conversations/${encodeURIComponent(conversationId)}/payments/${actionId}/confirm`, {}); }
+  confirmAiPayment(conversationId: string, actionId: string, societyId: number): Observable<Payment> {
+    return this.http.post<Payment>(`/api/ai/conversations/${encodeURIComponent(conversationId)}/payments/${actionId}/confirm`, {}, { params: new HttpParams().set('societyId', societyId) });
+  }
 
   uploadKnowledge(societyId: number, file: File): Observable<UploadResponse> {
     const data = new FormData(); data.append('societyId', String(societyId)); data.append('file', file);
