@@ -87,12 +87,22 @@ export class VoiceAssistantComponent implements OnDestroy {
       };
       const offer = await this.peer.createOffer();
       await this.peer.setLocalDescription(offer);
-      const response = await fetch('https://api.openai.com/v1/realtime?model=' + encodeURIComponent(session.model), {
+      const response = await fetch('https://api.openai.com/v1/realtime/calls', {
         method: 'POST',
         body: offer.sdp,
         headers: { Authorization: 'Bearer ' + session.clientSecret, 'Content-Type': 'application/sdp' }
       });
-      if (!response.ok) throw new Error('Realtime connection failed (' + response.status + ').');
+      if (!response.ok) {
+        const errorBody = await response.text();
+        let detail = errorBody;
+        try {
+          const parsed = JSON.parse(errorBody);
+          detail = parsed?.error?.message || errorBody;
+        } catch {
+          // Keep the provider response text for diagnostics.
+        }
+        throw new Error('Realtime connection failed (' + response.status + '): ' + detail);
+      }
       await this.peer.setRemoteDescription({ type: 'answer', sdp: await response.text() });
     } catch (e: any) {
       this.error.set(e?.message || 'Unable to start voice assistant.');
