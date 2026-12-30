@@ -1,4 +1,4 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, effect, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,7 +9,6 @@ import { ApiService } from '../core/api.service';
 import { SocietyContextService } from '../core/society-context.service';
 import { AuthService } from '../core/auth.service';
 import { AiConversationSummary, AiConversationMessageResponse, PendingPaymentActionSummary } from '../core/models';
-import { OnInit } from '@angular/core';
 
 type ChatMessage = { role: 'user'|'assistant'; text: string; createdAt: string; paymentAction?: PendingPaymentActionSummary };
 @Component({selector:'ss-assistant',standalone:true,imports:[CommonModule,ReactiveFormsModule,MatButtonModule,MatFormFieldModule,MatInputModule,MatIconModule],template:`
@@ -23,77 +22,33 @@ export class AssistantComponent implements OnInit {
   sending=signal(false);error=signal('');conversationId=signal<string>(crypto.randomUUID());confirming=signal(false);
   prompts=['How many residents are in this society?','Show pending maintenance payments','Explain the maintenance payment process','What society policies are available?'];
   form=this.fb.nonNullable.group({message:['',[Validators.required,Validators.maxLength(4000)]]});
+  private recognition:any=null;
   constructor(private api:ApiService,private fb:FormBuilder,private context:SocietyContextService,private auth:AuthService){
-    effect(() => {
-      const societyId = this.context.selectedSocietyId();
-      if (societyId) this.restoreConversation();
-      else { this.messages.set([]); this.history.set([]); }
-    });
+    effect(()=>{const id=this.context.selectedSocietyId();if(id)this.restoreConversation();else{this.messages.set([]);this.history.set([]);}});
   }
-  ngOnInit():void {}
+  ngOnInit():void{}
+  ngOnDestroy():void{this.stopListening();}
   societyId():number|null{return this.context.selectedSocietyId();}
   societyName():string{return this.context.selectedSociety()?.name||'Not selected';}
-  private activeKey():string { return `ss_ai_active_v2:${this.auth.user()?.userId ?? 'unknown'}:${this.societyId() ?? 'none'}`; }
-  private restoreConversation():void {
-    const societyId=this.societyId();
-    this.messages.set([]); this.history.set([]);
-    if(!societyId)return;
-    this.conversationId.set(crypto.randomUUID());
-    this.api.aiConversations(societyId).subscribe({
-      next:list=>{
-        this.history.set(list.slice(0,10));
-        const activeId=sessionStorage.getItem(this.activeKey());
-        const active=list.find(x=>x.conversationId===activeId)||list[0];
-        if(active)this.openConversation(active);
-      },
-      error:e=>this.error.set(e?.error?.message||'Could not load conversation history.')
-    });
-  }
-  private refreshHistory():void {
-    const societyId=this.societyId(); if(!societyId)return;
-    this.api.aiConversations(societyId).subscribe({next:list=>this.history.set(list.slice(0,10)),error:()=>{}});
-  }
-  private persistActive():void { try{sessionStorage.setItem(this.activeKey(),this.conversationId());}catch{} }
-  openConversation(conversation:AiConversationSummary):void {
-    const societyId=this.societyId(); if(!societyId)return;
-    this.conversationId.set(conversation.conversationId);this.persistActive();this.messages.set([]);this.error.set('');
-    this.api.aiConversationMessages(conversation.conversationId,societyId).subscribe({
-      next:items=>this.messages.set(items.map((m:AiConversationMessageResponse)=>({role:m.role,text:m.content,createdAt:m.createdAt}))),
-      error:e=>this.error.set(e?.error?.message||'Could not restore this conversation.')
-    });
-  }
-  newConversation():void {
-    this.conversationId.set(crypto.randomUUID());this.messages.set([]);this.error.set('');this.persistActive();
-  }
+  private activeKey():string{return `ss_ai_active_v2:${this.auth.user()?.userId??'unknown'}:${this.societyId()??'none'}`;}
+  private restoreConversation():void{const id=this.societyId();this.messages.set([]);this.history.set([]);if(!id)return;this.conversationId.set(crypto.randomUUID());this.api.aiConversations(id).subscribe({next:list=>{this.history.set(list.slice(0,10));const active=list.find(x=>x.conversationId===sessionStorage.getItem(this.activeKey()))||list[0];if(active)this.openConversation(active);},error:e=>this.error.set(e?.error?.message||'Could not load conversation history.')});}
+  private refreshHistory():void{const id=this.societyId();if(id)this.api.aiConversations(id).subscribe({next:list=>this.history.set(list.slice(0,10)),error:()=>{}});}
+  private persistActive():void{try{sessionStorage.setItem(this.activeKey(),this.conversationId());}catch{}}
+  openConversation(c:AiConversationSummary):void{const id=this.societyId();if(!id)return;this.conversationId.set(c.conversationId);this.persistActive();this.messages.set([]);this.error.set('');this.api.aiConversationMessages(c.conversationId,id).subscribe({next:items=>this.messages.set(items.map((m:AiConversationMessageResponse)=>({role:m.role,text:m.content,createdAt:m.createdAt}))),error:e=>this.error.set(e?.error?.message||'Could not restore this conversation.')});}
+  newConversation():void{this.conversationId.set(crypto.randomUUID());this.messages.set([]);this.error.set('');this.persistActive();}
   usePrompt(text:string):void{this.form.controls.message.setValue(text);this.send();}
-  confirmPaymentFor(message: ChatMessage):void{
-    const action=message.paymentAction;
-    if(!action || action.status!=='AWAITING_CONFIRMATION' || this.confirming())return;
-    const societyId = this.societyId();
-    if (!societyId || societyId !== action.societyId) {
-      this.error.set('Switch to the society associated with this payment before confirming.');
-      return;
-    }
-    this.confirming.set(true);this.error.set('');
-    this.api.confirmAiPayment(this.conversationId(),action.actionId,societyId).subscribe({
-      next:r=>{
-        this.messages.update(items=>items.map(item=>item===message
-          ? {...item,paymentAction:{...action,status:'COMPLETED',paymentId:r.id}}
-          : item));
-        this.confirming.set(false);
-      },
-      error:e=>{this.error.set(e?.error?.message||'Payment confirmation failed. Please refresh and check payment status before retrying.');this.confirming.set(false);}
-    });
+  toggleVoice():void{
+    if(this.listening()){this.stopListening();return;}
+    const w=window as any;const Recognition=w.SpeechRecognition||w.webkitSpeechRecognition;
+    if(!Recognition){this.error.set('Voice input is not supported in this browser. Use Chrome or Edge, or type your message.');return;}
+    this.error.set('');const recognition=new Recognition();this.recognition=recognition;
+    recognition.lang='en-IN';recognition.interimResults=true;recognition.continuous=false;
+    recognition.onstart=()=>this.listening.set(true);recognition.onend=()=>this.listening.set(false);
+    recognition.onerror=(e:any)=>{this.listening.set(false);this.error.set(e.error==='not-allowed'?'Microphone permission was denied. Enable it in browser settings.':'Voice recognition failed. Please try again or type your message.');};
+    recognition.onresult=(e:any)=>{let transcript='';for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript;this.form.controls.message.setValue(transcript.trim());};
+    recognition.start();
   }
-
-  send():void{
-    const message=this.form.controls.message.value.trim(),societyId=this.societyId();
-    if(!message||!societyId||this.sending())return;
-    this.messages.update(x=>[...x,{role:'user',text:message,createdAt:new Date().toISOString()}]);
-    this.persistActive();this.form.reset({message:''});this.sending.set(true);this.error.set('');
-    this.api.chat({conversationId:this.conversationId(),societyId,message}).subscribe({
-      next:r=>{if(r.conversationId&&r.conversationId!==this.conversationId())this.conversationId.set(r.conversationId);const pending=r.pendingPaymentAction && !this.messages().some(m=>m.paymentAction?.actionId===r.pendingPaymentAction?.actionId) ? r.pendingPaymentAction : undefined;this.messages.update(x=>[...x,{role:'assistant',text:r.answer||'No response was returned.',createdAt:new Date().toISOString(),paymentAction:pending}]);this.refreshHistory();this.persistActive();this.sending.set(false);},
-      error:e=>{this.error.set(e?.error?.message||'The assistant could not complete this request.');this.sending.set(false);}
-    });
-  }
+  stopListening():void{if(this.recognition){try{this.recognition.stop();}catch{}this.recognition=null;}this.listening.set(false);}
+  confirmPaymentFor(message:ChatMessage):void{const a=message.paymentAction;if(!a||a.status!=='AWAITING_CONFIRMATION'||this.confirming())return;const id=this.societyId();if(!id||id!==a.societyId){this.error.set('Switch to the society associated with this payment before confirming.');return;}this.confirming.set(true);this.api.confirmAiPayment(this.conversationId(),a.actionId,id).subscribe({next:r=>{this.messages.update(items=>items.map(m=>m===message?{...m,paymentAction:{...a,status:'COMPLETED',paymentId:r.id}}:m));this.confirming.set(false);},error:e=>{this.error.set(e?.error?.message||'Payment confirmation failed.');this.confirming.set(false);}});}
+  send():void{this.stopListening();const message=this.form.controls.message.value.trim(),id=this.societyId();if(!message||!id||this.sending())return;this.messages.update(x=>[...x,{role:'user',text:message,createdAt:new Date().toISOString()}]);this.persistActive();this.form.reset({message:''});this.sending.set(true);this.error.set('');this.api.chat({conversationId:this.conversationId(),societyId:id,message}).subscribe({next:r=>{if(r.conversationId&&r.conversationId!==this.conversationId())this.conversationId.set(r.conversationId);const action=r.pendingPaymentAction&&!this.messages().some(m=>m.paymentAction?.actionId===r.pendingPaymentAction?.actionId)?r.pendingPaymentAction:undefined;this.messages.update(x=>[...x,{role:'assistant',text:r.answer||'No response was returned.',createdAt:new Date().toISOString(),paymentAction:action}]);this.refreshHistory();this.persistActive();this.sending.set(false);},error:e=>{this.error.set(e?.error?.message||'The assistant could not complete this request.');this.sending.set(false);}});}
 }
