@@ -104,10 +104,10 @@ export class VoiceAssistantComponent implements OnDestroy {
 
   private async handleEvent(event: VoiceEvent, societyId: number): Promise<void> {
     if (event.type === 'conversation.item.input_audio_transcription.completed' && event['transcript']) {
-      this.transcript.update(value => value + '\nYou: ' + event.transcript);
+      this.transcript.update(value => value + '\nYou: ' + event['transcript']);
     }
-    if (event.type === 'response.output_audio_transcript.done' && event.transcript) {
-      this.transcript.update(value => value + '\nAssistant: ' + event.transcript);
+    if (event.type === 'response.output_audio_transcript.done' && event['transcript']) {
+      this.transcript.update(value => value + '\nAssistant: ' + event['transcript']);
     }
     if (event.type !== 'response.function_call_arguments.done'
         || event['name'] !== 'ask_smart_society_assistant' || !event['call_id']) return;
@@ -123,14 +123,14 @@ export class VoiceAssistantComponent implements OnDestroy {
       this.conversationId = result.conversationId || this.conversationId;
       this.channel?.send(JSON.stringify({
         type: 'conversation.item.create',
-        item: { type: 'function_call_output', call_id: event.call_id, output: JSON.stringify({ answer: result.answer }) }
+        item: { type: 'function_call_output', call_id: event['call_id'], output: JSON.stringify({ answer: result.answer }) }
       }));
       this.channel?.send(JSON.stringify({ type: 'response.create' }));
       this.status.set('Listening — speak naturally.');
     } catch (e: any) {
       this.channel?.send(JSON.stringify({
         type: 'conversation.item.create',
-        item: { type: 'function_call_output', call_id: event.call_id, output: JSON.stringify({ error: e?.error?.message || 'The request could not be completed.' }) }
+        item: { type: 'function_call_output', call_id: event['call_id'], output: JSON.stringify({ error: e?.error?.message || 'The request could not be completed.' }) }
       }));
       this.channel?.send(JSON.stringify({ type: 'response.create' }));
       this.status.set('I could not complete that request.');
