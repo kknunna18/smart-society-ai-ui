@@ -20,7 +20,8 @@ type VoiceEvent = { type: string; [key: string]: any };
         <div class="orb" [class.active]="connected()"><mat-icon>graphic_eq</mat-icon></div>
         <h1>Talk to your society assistant</h1>
         <p class="sub">Speak naturally. The assistant will detect your language and reply in the same language. You can switch languages during the conversation.</p>
-        <div class="status" [class.error]="error()">{{status()}}</div>
+        <div class="status">{{status()}}</div>
+        <div class="status error" *ngIf="error()">{{error()}}</div>
         <div class="actions">
           <button mat-flat-button color="primary" (click)="start()" [disabled]="connecting() || connected() || !societyId()">
             <mat-icon>mic</mat-icon> {{connecting() ? 'Connecting…' : 'Start talking'}}
