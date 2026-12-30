@@ -54,7 +54,7 @@ type VoiceEvent = { type: string; [key: string]: any };
   styles: [`
     .voice-page{max-width:900px;margin:0 auto;padding:28px 20px}.back-link{color:#16877e;text-decoration:none;font-size:13px;font-weight:700}
     .voice-card{max-width:650px;margin:34px auto;background:white;border:1px solid #e4eceb;border-radius:24px;padding:42px 34px;text-align:center;box-shadow:0 16px 50px #173b3210}
-    .assistant-avatar{position:relative;width:142px;height:142px;margin:22px auto 10px;border-radius:50%;display:grid;place-items:center}.avatar-halo{position:absolute;inset:0;border:2px solid #bde9df;border-radius:50%;box-shadow:0 0 0 9px #edf9f5}.avatar-art{position:relative;width:142px;height:142px;object-fit:cover;border-radius:50%;z-index:1;box-shadow:0 8px 24px #176b5c20}.avatar-mouth{position:absolute;z-index:2;left:55%;top:47%;width:19px;height:9px;border-radius:50%;background:#713a39;border:2px solid #a95f53;opacity:0;transform-origin:center;transition:opacity .12s ease}.avatar-mouth.speaking{opacity:.95}.avatar-status{position:absolute;z-index:2;bottom:-5px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid #dcece7;color:#47746a;font-size:9px;font-weight:800;letter-spacing:.06em;box-shadow:0 3px 10px #173b3210}.avatar-status span{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#9aa9a4}.assistant-avatar.active .avatar-status span{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}.assistant-avatar.active .avatar-halo{animation:avatarPulse 1.6s ease-in-out infinite}.assistant-avatar.connecting .avatar-halo{animation:avatarPulse .8s ease-in-out infinite}@keyframes avatarPulse{50%{transform:scale(1.06);opacity:.65}}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#17877d}.orb{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:28px auto 20px;background:#e8f6f3;color:#17877d;transition:.2s}.orb mat-icon{font-size:48px;width:48px;height:48px}.orb.active{background:#c9f0e6;box-shadow:0 0 0 12px #e9f8f4,0 0 0 24px #f4fbf9;animation:pulse 1.8s infinite}
+    .assistant-avatar{position:relative;width:142px;height:142px;margin:22px auto 10px;border-radius:50%;display:grid;place-items:center}.avatar-halo{position:absolute;inset:0;border:2px solid #bde9df;border-radius:50%;box-shadow:0 0 0 9px #edf9f5}.avatar-art{position:relative;width:142px;height:142px;object-fit:cover;border-radius:50%;z-index:1;box-shadow:0 8px 24px #176b5c20}.avatar-mouth{position:absolute;z-index:2;left:51%;top:43%;width:19px;height:9px;border-radius:50%;background:#713a39;border:2px solid #a95f53;opacity:0;transform-origin:center;transition:opacity .12s ease}.avatar-mouth.speaking{opacity:.95}.avatar-status{position:absolute;z-index:2;bottom:-5px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid #dcece7;color:#47746a;font-size:9px;font-weight:800;letter-spacing:.06em;box-shadow:0 3px 10px #173b3210}.avatar-status span{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#9aa9a4}.assistant-avatar.active .avatar-status span{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}.assistant-avatar.active .avatar-halo{animation:avatarPulse 1.6s ease-in-out infinite}.assistant-avatar.connecting .avatar-halo{animation:avatarPulse .8s ease-in-out infinite}@keyframes avatarPulse{50%{transform:scale(1.06);opacity:.65}}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#17877d}.orb{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:28px auto 20px;background:#e8f6f3;color:#17877d;transition:.2s}.orb mat-icon{font-size:48px;width:48px;height:48px}.orb.active{background:#c9f0e6;box-shadow:0 0 0 12px #e9f8f4,0 0 0 24px #f4fbf9;animation:pulse 1.8s infinite}
     @keyframes pulse{50%{transform:scale(1.04)}}h1{font-size:27px;color:#173c35;margin:10px 0}.sub{color:#71847e;line-height:1.7;font-size:14px;max-width:500px;margin:0 auto}.language-picker{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 8px;color:#48645c;font-size:13px;font-weight:600}.language-picker select{border:1px solid #d7e5e1;border-radius:9px;padding:9px 12px;background:#fff;color:#173c35;font:inherit}.status{margin:24px auto 18px;color:#16877e;font-size:13px;font-weight:700}.status.error{color:#b42318}.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.transcript{text-align:left;margin-top:30px;padding:16px;border-radius:12px;background:#f6faf9;color:#3f5750;font-size:13px}.transcript p{white-space:pre-wrap;line-height:1.6}.privacy{font-size:11px;color:#94a49e;line-height:1.6;margin-top:28px}audio{display:none}
     @media(max-width:600px){.voice-card{padding:32px 18px;margin:24px auto}.actions{flex-direction:column}.actions button{width:100%}}
   `]
@@ -96,7 +96,8 @@ export class VoiceAssistantComponent implements OnDestroy {
       this.peer.ontrack = event => {
         if (!this.audio) return;
         this.audio.srcObject = event.streams[0];
-        void this.audio.play().then(() => this.startAvatarAudioMeter()).catch(() => {
+        this.startAvatarAudioMeter(event.streams[0]);
+        void this.audio.play().catch(() => {
           this.status.set('Audio playback needs browser permission. Please interact with the page and try again.');
         });
       };
@@ -178,22 +179,29 @@ export class VoiceAssistantComponent implements OnDestroy {
     return 'translate(-50%, -50%) scaleY(' + (0.18 + this.speakingLevel() * 1.8) + ')';
   }
 
-  private startAvatarAudioMeter(): void {
-    if (!this.audio || this.audioContext) return;
+  private startAvatarAudioMeter(remoteStream: MediaStream): void {
+    if (this.audioContext) return;
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContextClass) return;
+
     this.audioContext = new AudioContextClass();
     this.audioAnalyser = this.audioContext.createAnalyser();
-    this.audioAnalyser.fftSize = 256;
-    const source = this.audioContext.createMediaElementSource(this.audio);
+    this.audioAnalyser.fftSize = 512;
+    this.audioAnalyser.smoothingTimeConstant = 0.55;
+
+    // Analyse the incoming Realtime audio track directly. The audio element remains
+    // responsible for playback; this avoids depending on media-element routing.
+    const source = this.audioContext.createMediaStreamSource(remoteStream);
     source.connect(this.audioAnalyser);
-    this.audioAnalyser.connect(this.audioContext.destination);
+
     const samples = new Uint8Array(this.audioAnalyser.fftSize);
     const measure = () => {
       if (!this.audioAnalyser || !this.connected()) {
         this.speakingLevel.set(0);
+        this.animationFrameId = undefined;
         return;
       }
+
       this.audioAnalyser.getByteTimeDomainData(samples);
       let energy = 0;
       for (const sample of samples) {
@@ -201,11 +209,13 @@ export class VoiceAssistantComponent implements OnDestroy {
         energy += normalized * normalized;
       }
       const rms = Math.sqrt(energy / samples.length);
-      this.speakingLevel.set(Math.min(1, Math.max(0, (rms - 0.012) * 5)));
+      // Ignore background noise and map speech amplitude to visible mouth movement.
+      const level = Math.max(0, Math.min(1, (rms - 0.008) * 9));
+      this.speakingLevel.set(level);
       this.animationFrameId = requestAnimationFrame(measure);
     };
-    void this.audioContext.resume();
-    measure();
+
+    void this.audioContext.resume().then(measure);
   }
 
   private stopAvatarAudioMeter(): void {
