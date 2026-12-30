@@ -19,7 +19,7 @@ type VoiceEvent = { type: string; [key: string]: any };
         <div class="eyebrow">SMART SOCIETY AI · REALTIME VOICE</div>
         <div class="assistant-avatar" [class.active]="connected()" [class.connecting]="connecting()" role="img" aria-label="Smart Society AI voice assistant avatar">
           <div class="avatar-halo"></div>
-          <img class="avatar-art" src="/assets/voice-assistant-avatar.webp" alt="South Indian AI assistant wearing a green saree and headset" />
+          <img class="avatar-art" src="/assets/voice-assistant-avatar.jpg" alt="South Indian AI assistant wearing a green saree and headset" />
           <span class="avatar-mouth" [class.speaking]="speakingLevel() > 0.12" [style.transform]="mouthTransform()"></span>
           <span class="avatar-status"><span></span>{{connected() ? "LIVE" : connecting() ? "CONNECTING" : "AI ASSISTANT"}}</span>
         </div>
