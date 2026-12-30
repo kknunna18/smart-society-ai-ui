@@ -53,7 +53,7 @@ export class VoiceAssistantComponent implements OnDestroy {
   private stream?: MediaStream;
   private channel?: RTCDataChannel;
   private audio?: HTMLAudioElement;
-  private conversationId = crypto.randomUUID();
+  private conversationId: string = crypto.randomUUID();
 
   constructor(private http: HttpClient, private society: SocietyContextService) {}
 
@@ -103,18 +103,18 @@ export class VoiceAssistantComponent implements OnDestroy {
   }
 
   private async handleEvent(event: VoiceEvent, societyId: number): Promise<void> {
-    if (event.type === 'conversation.item.input_audio_transcription.completed' && event.transcript) {
+    if (event.type === 'conversation.item.input_audio_transcription.completed' && event['transcript']) {
       this.transcript.update(value => value + '\nYou: ' + event.transcript);
     }
     if (event.type === 'response.output_audio_transcript.done' && event.transcript) {
       this.transcript.update(value => value + '\nAssistant: ' + event.transcript);
     }
     if (event.type !== 'response.function_call_arguments.done'
-        || event.name !== 'ask_smart_society_assistant' || !event.call_id) return;
+        || event['name'] !== 'ask_smart_society_assistant' || !event['call_id']) return;
 
     this.status.set('Checking society information…');
     try {
-      const args = JSON.parse(event.arguments || '{}');
+      const args = JSON.parse(event['arguments'] || '{}');
       const result = await firstValueFrom(this.http.post<{answer:string;conversationId:string}>(
         '/api/ai/voice/tool', {
           societyId, conversationId: this.conversationId,
