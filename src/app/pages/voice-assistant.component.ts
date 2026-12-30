@@ -196,7 +196,7 @@ export class VoiceAssistantComponent implements OnDestroy {
 
     const samples = new Uint8Array(this.audioAnalyser.fftSize);
     const measure = () => {
-      if (!this.audioAnalyser || !this.connected()) {
+      if (!this.audioAnalyser || !this.audioContext || this.audioContext.state === 'closed') {
         this.speakingLevel.set(0);
         this.animationFrameId = undefined;
         return;
