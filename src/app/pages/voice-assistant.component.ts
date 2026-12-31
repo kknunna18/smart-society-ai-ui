@@ -53,6 +53,17 @@ type VoiceEvent = { type: string; [key: string]: any };
         <p class="privacy">Microphone audio is sent to the Realtime service while connected. End the session when finished. Write actions still require explicit confirmation.</p>
         <audio #remoteAudio autoplay></audio>
       </section>
+      <aside class="history-panel">
+        <div class="history-header"><div><span class="history-eyebrow">SAVED CHATS</span><h2>Recent conversations</h2></div><span class="history-count">{{history().length}} / 10</span></div>
+        <button class="new-chat" type="button" (click)="newConversation()" [disabled]="connected() || connecting()"><mat-icon>add</mat-icon> New conversation</button>
+        <p class="history-message" *ngIf="historyLoading()">Loading conversations…</p>
+        <p class="history-message error" *ngIf="historyError()">{{historyError()}}</p>
+        <p class="history-message" *ngIf="!historyLoading() && !history().length">Your voice conversations will appear here after your first exchange.</p>
+        <button class="history-item" type="button" *ngFor="let item of history()" [class.selected]="selectedConversationId() === item.conversationId" (click)="openConversation(item)" [disabled]="connected() || connecting()">
+          <mat-icon>chat_bubble_outline</mat-icon><span class="history-copy"><strong>{{item.title}}</strong><small>{{item.updatedAt | date:'MMM d, h:mm a'}}</small></span>
+        </button>
+      </aside>
+      </section>
     </main>
   `,
   styles: [`
