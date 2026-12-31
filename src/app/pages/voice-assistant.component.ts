@@ -92,6 +92,7 @@ export class VoiceAssistantComponent implements OnInit, OnDestroy {
   private channel?: RTCDataChannel;
   private audio?: HTMLAudioElement;
   private conversationId: string = crypto.randomUUID();
+  private persistenceQueue: Promise<void> = Promise.resolve();
 
   constructor(private http: HttpClient, private society: SocietyContextService) {}
 
@@ -128,17 +129,26 @@ export class VoiceAssistantComponent implements OnInit, OnDestroy {
     this.transcript.set(''); this.historyError.set('');
   }
 
-  private async persistTranscriptMessage(role: 'user' | 'assistant', content: string): Promise<void> {
+  private persistTranscriptMessage(role: 'user' | 'assistant', content: string): Promise<void> {
     const societyId = this.societyId();
-    if (!societyId || !content.trim()) return;
-    try {
-      await firstValueFrom(this.http.post<void>('/api/ai/voice/message', {
-        societyId, conversationId: this.conversationId, role, content: content.trim()
-      }));
-      this.selectedConversationId.set(this.conversationId);
-    } catch (e: any) {
-      this.historyError.set(e?.error?.message || 'A transcript message could not be saved.');
-    }
+    const conversationId = this.conversationId;
+    const literalContent = content.trim();
+    if (!societyId || !literalContent) return Promise.resolve();
+
+    // Realtime events can arrive while an earlier HTTP save is still in flight.
+    // Serialize writes so the database message order matches the event order.
+    const save = async (): Promise<void> => {
+      try {
+        await firstValueFrom(this.http.post<void>('/api/ai/voice/message', {
+          societyId, conversationId, role, content: literalContent
+        }));
+        this.selectedConversationId.set(conversationId);
+      } catch (e: any) {
+        this.historyError.set(e?.error?.message || 'A transcript message could not be saved.');
+      }
+    };
+    this.persistenceQueue = this.persistenceQueue.then(save, save);
+    return this.persistenceQueue;
   }
 
   societyId(): number | null { return this.society.selectedSocietyId(); }
