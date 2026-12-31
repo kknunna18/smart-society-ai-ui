@@ -114,7 +114,7 @@ export class VoiceAssistantComponent implements OnInit, OnDestroy {
       next: messages => {
         this.conversationId = item.conversationId;
         this.selectedConversationId.set(item.conversationId);
-        this.transcript.set(messages.map(m => `${m.role === 'user' ? 'You' : 'Assistant'}: ${m.content}`).join('\\n'));
+        this.transcript.set(messages.map(m => `${m.role === 'user' ? 'You' : 'Assistant'}: ${m.content}`).join('\n'));
         this.historyError.set('');
       },
       error: e => this.historyError.set(e?.error?.message || 'Could not open this conversation.')
