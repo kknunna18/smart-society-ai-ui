@@ -19,7 +19,7 @@ type ChatMessage = { role: 'user'|'assistant'; text: string; createdAt: string; 
 export class AssistantComponent implements OnInit {
   messages=signal<ChatMessage[]>([]);
   history=signal<AiConversationSummary[]>([]);
-  sending=signal(false);error=signal('');conversationId=signal<string>(crypto.randomUUID());confirming=signal(false);
+  sending=signal(false);listening=signal(false);error=signal('');conversationId=signal<string>(crypto.randomUUID());confirming=signal(false);
   prompts=['How many residents are in this society?','Show pending maintenance payments','Explain the maintenance payment process','What society policies are available?'];
   form=this.fb.nonNullable.group({message:['',[Validators.required,Validators.maxLength(4000)]]});
   private recognition:any=null;
