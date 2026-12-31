@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { SocietyContextService } from '../core/society-context.service';
+import { AiConversationMessageResponse, AiConversationSummary } from '../core/models';
 
 type VoiceEvent = { type: string; [key: string]: any };
 
@@ -16,6 +17,7 @@ type VoiceEvent = { type: string; [key: string]: any };
   template: `
     <main class="voice-page">
       <a routerLink="/app/assistant" class="back-link">← Back to text assistant</a>
+      <section class="voice-layout">
       <section class="voice-card">
         <div class="eyebrow">SMART SOCIETY AI · REALTIME VOICE</div>
         <div class="assistant-avatar" [class.active]="connected()" [class.connecting]="connecting()" role="img" aria-label="Smart Society AI voice assistant avatar">
@@ -54,14 +56,14 @@ type VoiceEvent = { type: string; [key: string]: any };
     </main>
   `,
   styles: [`
-    .voice-page{max-width:900px;margin:0 auto;padding:28px 20px}.back-link{color:#16877e;text-decoration:none;font-size:13px;font-weight:700}
+    .voice-page{max-width:1180px;margin:0 auto;padding:28px 20px}.back-link{color:#16877e;text-decoration:none;font-size:13px;font-weight:700}.voice-layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:20px;align-items:start}.history-panel{margin:34px 0;background:#fff;border:1px solid #e4eceb;border-radius:18px;padding:20px;box-shadow:0 12px 35px #173b3209}.history-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.history-eyebrow{font-size:9px;letter-spacing:.14em;font-weight:800;color:#16877e}.history-header h2{font-size:15px;color:#173c35;margin:5px 0 0}.history-count{font-size:10px;font-weight:800;color:#16877e;background:#eaf6f1;padding:5px 8px;border-radius:20px}.new-chat{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin:16px 0 10px;padding:9px;border:1px solid #cfe4d8;border-radius:9px;background:#f3faf6;color:#236344;font-weight:700;cursor:pointer}.new-chat:disabled,.history-item:disabled{opacity:.55;cursor:not-allowed}.history-message{font-size:11px;line-height:1.5;color:#82938b;padding:10px 2px}.history-message.error{color:#b42318}.history-item{display:flex;align-items:center;gap:9px;width:100%;padding:10px 8px;margin:2px 0;text-align:left;border:1px solid transparent;border-radius:9px;background:transparent;color:#587267;cursor:pointer}.history-item.selected{background:#edf7f1;border-color:#d8ece0;color:#1d563d}.history-item>mat-icon{font-size:17px;width:17px;height:17px}.history-copy{min-width:0;flex:1}.history-copy strong,.history-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history-copy strong{font-size:11px}.history-copy small{font-size:9px;color:#8a9e94;margin-top:3px}
     .voice-card{max-width:650px;margin:34px auto;background:white;border:1px solid #e4eceb;border-radius:24px;padding:42px 34px;text-align:center;box-shadow:0 16px 50px #173b3210}
     .assistant-avatar{position:relative;width:142px;height:142px;margin:22px auto 10px;border-radius:50%;display:grid;place-items:center}.avatar-halo{position:absolute;inset:0;border:2px solid #bde9df;border-radius:50%;box-shadow:0 0 0 9px #edf9f5}.avatar-art{position:relative;width:142px;height:142px;object-fit:cover;border-radius:50%;z-index:1;box-shadow:0 8px 24px #176b5c20}.avatar-status{position:absolute;z-index:2;bottom:-5px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid #dcece7;color:#47746a;font-size:9px;font-weight:800;letter-spacing:.06em;box-shadow:0 3px 10px #173b3210}.avatar-status span{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#9aa9a4}.assistant-avatar.active .avatar-status span{background:#16a34a;box-shadow:0 0 0 3px #dcfce7}.assistant-avatar.active .avatar-halo{animation:avatarPulse 1.6s ease-in-out infinite}.assistant-avatar.connecting .avatar-halo{animation:avatarPulse .8s ease-in-out infinite}@keyframes avatarPulse{50%{transform:scale(1.06);opacity:.65}}.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#17877d}.orb{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;margin:28px auto 20px;background:#e8f6f3;color:#17877d;transition:.2s}.orb mat-icon{font-size:48px;width:48px;height:48px}.orb.active{background:#c9f0e6;box-shadow:0 0 0 12px #e9f8f4,0 0 0 24px #f4fbf9;animation:pulse 1.8s infinite}
     @keyframes pulse{50%{transform:scale(1.04)}}h1{font-size:27px;color:#173c35;margin:10px 0}.sub{color:#71847e;line-height:1.7;font-size:14px;max-width:500px;margin:0 auto}.language-picker{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 8px;color:#48645c;font-size:13px;font-weight:600}.language-picker select{border:1px solid #d7e5e1;border-radius:9px;padding:9px 12px;background:#fff;color:#173c35;font:inherit}.voice-state{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:24px auto 8px;color:#42645a;font-size:12px}.state-dot{width:9px;height:9px;border-radius:50%;background:#aab8b1}.voice-state.is-listening .state-dot{background:#16a34a;box-shadow:0 0 0 5px #dcfce7}.voice-state.is-speaking .state-dot{background:#2878c7;box-shadow:0 0 0 5px #e0efff}.voice-state.is-listening strong{color:#16834b}.voice-state.is-speaking strong{color:#2868aa}.state-detail{color:#8a9992;font-weight:400}.waveform{height:42px;display:flex;align-items:center;justify-content:center;gap:4px;margin:8px auto 18px;opacity:.35}.waveform i{display:block;width:4px;height:8px;border-radius:8px;background:#7fb9a6}.waveform.active{opacity:1}.waveform.active i{animation:voiceWave .85s ease-in-out infinite alternate}.waveform i:nth-child(2n){animation-delay:.18s}.waveform i:nth-child(3n){animation-delay:.34s}.waveform.speaking i{background:#5b9bd5;animation-duration:.55s}@keyframes voiceWave{from{height:7px}to{height:30px}}.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.transcript{text-align:left;margin-top:30px;padding:16px;border-radius:12px;background:#f6faf9;color:#3f5750;font-size:13px}.transcript p{white-space:pre-wrap;line-height:1.6}.privacy{font-size:11px;color:#94a49e;line-height:1.6;margin-top:28px}audio{display:none}
-    @media(max-width:600px){.voice-card{padding:32px 18px;margin:24px auto}.actions{flex-direction:column}.actions button{width:100%}}
+    @media(max-width:850px){.voice-layout{grid-template-columns:1fr}.history-panel{margin:0 0 24px}.voice-card{margin:24px auto}}@media(max-width:600px){.voice-card{padding:32px 18px;margin:24px auto}.actions{flex-direction:column}.actions button{width:100%}}
   `]
 })
-export class VoiceAssistantComponent implements OnDestroy {
+export class VoiceAssistantComponent implements OnInit, OnDestroy {
   selectedLanguage = signal('te');
   connecting = signal(false);
   connected = signal(false);
@@ -69,6 +71,10 @@ export class VoiceAssistantComponent implements OnDestroy {
   error = signal('');
   transcript = signal('');
   voiceState = signal<'idle'|'listening'|'speaking'|'processing'>('idle');
+  history = signal<AiConversationSummary[]>([]);
+  historyLoading = signal(false);
+  historyError = signal('');
+  selectedConversationId = signal<string | null>(null);
   voiceStateLabel = () => ({idle:'Ready',listening:'Listening',speaking:'Speaking',processing:'Working'}[this.voiceState()]);
   private peer?: RTCPeerConnection;
   private stream?: MediaStream;
@@ -77,6 +83,39 @@ export class VoiceAssistantComponent implements OnDestroy {
   private conversationId: string = crypto.randomUUID();
 
   constructor(private http: HttpClient, private society: SocietyContextService) {}
+
+  ngOnInit(): void { this.refreshHistory(); }
+
+  refreshHistory(): void {
+    const societyId = this.societyId();
+    if (!societyId) { this.history.set([]); return; }
+    this.historyLoading.set(true); this.historyError.set('');
+    this.http.get<AiConversationSummary[]>('/api/ai/conversations', { params: { societyId } }).subscribe({
+      next: items => { this.history.set(items.slice(0, 10)); this.historyLoading.set(false); },
+      error: e => { this.historyError.set(e?.error?.message || 'Could not load conversation history.'); this.historyLoading.set(false); }
+    });
+  }
+
+  openConversation(item: AiConversationSummary): void {
+    if (this.connected() || this.connecting()) { this.historyError.set('End the current voice session before switching conversations.'); return; }
+    const societyId = this.societyId(); if (!societyId) return;
+    this.http.get<AiConversationMessageResponse[]>(`/api/ai/conversations/${encodeURIComponent(item.conversationId)}/messages`, { params: { societyId } }).subscribe({
+      next: messages => {
+        this.conversationId = item.conversationId;
+        this.selectedConversationId.set(item.conversationId);
+        this.transcript.set(messages.map(m => `${m.role === 'user' ? 'You' : 'Assistant'}: ${m.content}`).join('\\n'));
+        this.historyError.set('');
+      },
+      error: e => this.historyError.set(e?.error?.message || 'Could not open this conversation.')
+    });
+  }
+
+  newConversation(): void {
+    if (this.connected() || this.connecting()) return;
+    this.conversationId = crypto.randomUUID();
+    this.selectedConversationId.set(null);
+    this.transcript.set(''); this.historyError.set('');
+  }
 
   societyId(): number | null { return this.society.selectedSocietyId(); }
 
@@ -162,6 +201,8 @@ export class VoiceAssistantComponent implements OnDestroy {
           question: String(args.question || '')
         }));
       this.conversationId = result.conversationId || this.conversationId;
+      this.selectedConversationId.set(this.conversationId);
+      this.refreshHistory();
       this.channel?.send(JSON.stringify({
         type: 'conversation.item.create',
         item: { type: 'function_call_output', call_id: event['call_id'], output: JSON.stringify({ answer: result.answer }) }
