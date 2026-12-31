@@ -128,6 +128,19 @@ export class VoiceAssistantComponent implements OnInit, OnDestroy {
     this.transcript.set(''); this.historyError.set('');
   }
 
+  private async persistTranscriptMessage(role: 'user' | 'assistant', content: string): Promise<void> {
+    const societyId = this.societyId();
+    if (!societyId || !content.trim()) return;
+    try {
+      await firstValueFrom(this.http.post<void>('/api/ai/voice/message', {
+        societyId, conversationId: this.conversationId, role, content: content.trim()
+      }));
+      this.selectedConversationId.set(this.conversationId);
+    } catch (e: any) {
+      this.historyError.set(e?.error?.message || 'A transcript message could not be saved.');
+    }
+  }
+
   societyId(): number | null { return this.society.selectedSocietyId(); }
 
   onLanguageChange(language: string): void { this.selectedLanguage.set(language); }
@@ -195,10 +208,19 @@ export class VoiceAssistantComponent implements OnInit, OnDestroy {
     if (event.type === 'response.created') this.voiceState.set('speaking');
     if (event.type === 'response.done') this.voiceState.set('listening');
     if (event.type === 'conversation.item.input_audio_transcription.completed' && event['transcript']) {
-      this.transcript.update(value => value + '\nYou: ' + event['transcript']);
+      const content = String(event['transcript']).trim();
+      if (content) {
+        this.transcript.update(value => value ? value + '\nYou: ' + content : 'You: ' + content);
+        await this.persistTranscriptMessage('user', content);
+      }
     }
     if (event.type === 'response.output_audio_transcript.done' && event['transcript']) {
-      this.transcript.update(value => value + '\nAssistant: ' + event['transcript']);
+      const content = String(event['transcript']).trim();
+      if (content) {
+        this.transcript.update(value => value + '\nAssistant: ' + content);
+        await this.persistTranscriptMessage('assistant', content);
+        this.refreshHistory();
+      }
     }
     if (event.type !== 'response.function_call_arguments.done'
         || event['name'] !== 'ask_smart_society_assistant' || !event['call_id']) return;
